@@ -65,7 +65,7 @@ fmt:
 
 lint:
     @echo "Running linter..."
-    @golangci-lint run ./... 2>/dev/null || echo "golangci-lint not installed. Install with: brew install golangci-lint"
+    @golangci-lint run ./...
 
 clean:
     @echo "Cleaning build artifacts..."
