@@ -6,47 +6,24 @@ on:
   pull_request:
     branches: ["main"]
 
+permissions:
+  contents: read
+
 jobs:
-  build:
+  web:
+    uses: jigsmiths/.github/.github/workflows/frontend.yml@ci/go-frontend-modules
+    with:
+      artifact: web-dist
+
+  go:
+    needs: web
+    uses: jigsmiths/.github/.github/workflows/go.yml@ci/go-frontend-modules
+    with:
+      web-artifact: web-dist
+
+  dist-placeholder:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Set up Go
-        uses: actions/setup-go@v7
-        with:
-          go-version: 'stable'
-
-      - name: Install just
-        uses: extractions/setup-just@v4
-
-      - name: Set up Node
-        if: hashFiles('web/package.json') != ''
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-
-      - name: Build frontend
-        if: hashFiles('web/package.json') != ''
-        run: cd web && npm install && npm run build
-
-      - name: Install dependencies
-        run: go mod download
-
-      - name: Build
-        run: go build -v ./...
-
-      - name: Lint
-        uses: golangci/golangci-lint-action@v9
-
-      - name: Format
-        run: just fmt
-
-      - name: Test
-        run: just test
-
+      - uses: actions/checkout@v7
       - name: Check web/dist placeholder is tracked # goreleaser refuses an untracked web/dist
         run: git ls-files --error-unmatch web/dist/.gitkeep
