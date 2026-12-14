@@ -11,13 +11,13 @@ permissions:
 
 jobs:
   web:
-    uses: jigsmiths/.github/.github/workflows/frontend.yml@ci/go-frontend-modules
+    uses: jigsmiths/.github/.github/workflows/frontend.yml@main
     with:
       artifact: web-dist
 
   go:
     needs: web
-    uses: jigsmiths/.github/.github/workflows/go.yml@ci/go-frontend-modules
+    uses: jigsmiths/.github/.github/workflows/go.yml@main
     with:
       web-artifact: web-dist
 
