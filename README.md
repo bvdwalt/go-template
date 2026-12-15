@@ -3,7 +3,7 @@
 A GitHub template repository for Go projects, pre-configured with:
 
 - **GoReleaser** — cross-platform builds (macOS, Linux, Windows) and GitHub releases
-- **Docker** — multi-platform images published to Docker Hub and GHCR on every release
+- **Docker** — multi-platform images published to GHCR on every release
 - **Homebrew tap** — automatic formula updates on release
 - **Auto-tagging** — conventional commits drive version bumps via `svu`
 - **justfile** — common development commands
@@ -41,13 +41,7 @@ Add it to the repo at **Settings → Secrets and variables → Actions → New r
 
 > If you already have this secret from another project, you still need to add it here — secrets are per repo.
 
-### `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`
-
-Required for GoReleaser to push images to Docker Hub. Create an access token at **Docker Hub → Account Settings → Security**.
-
-Add both to the repo at **Settings → Secrets and variables → Actions**.
-
-> If you don't need Docker image publishing, remove the `dockers_v2` section from `.goreleaser.yaml` and the Docker steps from `release.yml`. GHCR publishing uses `GITHUB_TOKEN` automatically — no extra secret needed.
+Images go to GHCR with `GITHUB_TOKEN`, so they need no secret. Not publishing an image? Remove `dockers_v2` from `.goreleaser.yaml` and set `docker: false` in `release.yml`.
 
 ### Prerequisites before first release
 
@@ -72,7 +66,7 @@ Local commands: `just web-dev` (Vite dev server, proxies `/api` and `/health` to
 
 ## Versioning
 
-After CI passes on `main`, the release workflow tags the next version using [svu](https://github.com/caarlos0/svu) based on [conventional commits](https://www.conventionalcommits.org/) and runs GoReleaser in the same job, so no extra token is needed. If a release fails, re-run the **Release** workflow manually (Actions → Release → Run workflow) to publish the latest tag again.
+After CI passes on `main`, the release workflow tags the next version using [svu](https://github.com/caarlos0/svu) based on [conventional commits](https://www.conventionalcommits.org/) and runs GoReleaser in the same job, so no extra token is needed. If a release fails, run the **Release** workflow manually (Actions → Release → Run workflow) with mode `republish` to publish the latest tag again.
 
 | Prefix | Bump |
 |--------|------|
