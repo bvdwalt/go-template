@@ -1,0 +1,26 @@
+name: Template
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  init:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run init.sh on a copy and check no placeholder is left
+        run: |
+          dir=$(mktemp -d)
+          git archive HEAD | tar -x -C "$dir"
+          cd "$dir"
+          ./init.sh demoapp someowner github.com/someowner/demoapp "A demo"
+          if grep -rnE 'APP_NAME|GITHUB_OWNER|MODULE_PATH|APP_DESCRIPTION|YEAR' .; then
+            echo "init.sh left placeholders"
+            exit 1
+          fi

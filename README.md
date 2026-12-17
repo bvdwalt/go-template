@@ -15,7 +15,6 @@ A GitHub template repository for Go projects, pre-configured with:
 2. Clone your new repo locally
 3. Run the init script to replace placeholders:
    ```bash
-   chmod +x init.sh
    ./init.sh <app-name> <github-owner> <module-path> "<description>"
    ```
    Example:

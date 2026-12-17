@@ -14,20 +14,21 @@ echo "Initializing project: $APP_NAME"
 # Replace placeholders in files
 find . -not -path './.git/*' -not -path './web/node_modules/*' -not -path './web/dist/*' -type f \( \
     -name "*.yaml" -o -name "*.yml" -o \
-    -name "go.mod" -o -name "justfile" -o \
+    -name "go.mod" -o -name "justfile" -o -name "LICENSE" -o \
     -name "*.go" -o -name "*.md" -o \
     -name ".gitignore" -o \
     -name "Dockerfile*" -o \
     -name "*.ts" -o -name "*.svelte" -o -name "*.js" -o \
     -name "*.json" -o -name "*.html" -o -name "*.css" \
 \) | while read -r file; do
-    sed -i '' \
+    sed -i.bak \
         -e "s|APP_NAME|$APP_NAME|g" \
         -e "s|GITHUB_OWNER|$GITHUB_OWNER|g" \
         -e "s|MODULE_PATH|$MODULE_PATH|g" \
         -e "s|APP_DESCRIPTION|$APP_DESCRIPTION|g" \
         -e "s|YEAR|$YEAR|g" \
         "$file"
+    rm -- "$file.bak"
 done
 
 # Rename cmd/APP_NAME to cmd/<app-name>
@@ -35,8 +36,7 @@ if [ -d "cmd/APP_NAME" ]; then
     mv "cmd/APP_NAME" "cmd/$APP_NAME"
 fi
 
-# Remove this script
-rm -- "$0"
+rm -- .github/workflows/template.yml "$0"
 
 echo "Done. Next steps:"
 echo "  1. Add a secret to the repo (Settings → Secrets and variables → Actions):"
