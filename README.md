@@ -24,6 +24,28 @@ A GitHub template repository for Go projects, pre-configured with:
 4. Add the required secrets — see [Secrets setup](#secrets-setup) below
 5. Start coding in `cmd/<app-name>/main.go`
 
+## Repo settings
+
+GitHub copies a template's files but not its settings, so `init.sh` runs `repo-settings.sh` on the new repo. The
+script needs `gh` and `jq`.
+
+- It turns on auto-merge, and it has GitHub delete a branch after its pull request merges.
+- It adds a `protect-main` ruleset. Every change to the default branch then needs a pull request, and the pull
+  request waits for the `go / test (ubuntu-latest)` check. GitHub rejects a direct push.
+
+If the repo is not on GitHub yet, `init.sh` keeps the script and prints the command to run later. GitHub offers
+rulesets on a private repo only with a paid plan, so the script skips a private repo without one.
+
+To set up a repo that already exists, run the script from a checkout of this template. It prints what it would
+change, and `--apply` makes the changes. Name the checks to require if the repo's checks have other names:
+
+```bash
+./repo-settings.sh <owner>/<repo>
+./repo-settings.sh --apply <owner>/<repo> "go / test (ubuntu-latest)" "web / build"
+```
+
+Only require a check that runs on every pull request. A required check that never reports blocks every merge.
+
 ## Secrets setup
 
 One PAT is required. Create it at **GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens**.
