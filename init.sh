@@ -38,6 +38,17 @@ fi
 
 rm -- .github/workflows/template.yml "$0"
 
+# GitHub copies a template's files but not its settings.
+if ./repo-settings.sh --apply "$GITHUB_OWNER/$APP_NAME"; then
+    rm -- repo-settings.sh
+else
+    echo ""
+    echo "Could not set auto-merge and required checks on $GITHUB_OWNER/$APP_NAME."
+    echo "Once the repo is on GitHub, run this and then delete the script:"
+    echo "  ./repo-settings.sh --apply $GITHUB_OWNER/$APP_NAME"
+    echo ""
+fi
+
 echo "Done. Next steps:"
 echo "  1. Add a secret to the repo (Settings → Secrets and variables → Actions):"
 echo ""

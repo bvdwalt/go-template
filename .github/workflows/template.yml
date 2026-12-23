@@ -14,13 +14,27 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Run init.sh on a copy and check no placeholder is left
+      - name: Lint the scripts
+        run: shellcheck init.sh repo-settings.sh
+
+      - name: Run init.sh on a copy
         run: |
-          dir=$(mktemp -d)
-          git archive HEAD | tar -x -C "$dir"
-          cd "$dir"
-          ./init.sh demoapp someowner github.com/someowner/demoapp "A demo"
+          mkdir "$RUNNER_TEMP/demoapp"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/demoapp"
+          cd "$RUNNER_TEMP/demoapp"
+          ./init.sh demoapp someowner github.com/someowner/demoapp "A demo" > "$RUNNER_TEMP/init.log"
+          cat "$RUNNER_TEMP/init.log"
+
+      - name: Check no placeholder is left
+        working-directory: ${{ runner.temp }}/demoapp
+        run: |
           if grep -rnE 'APP_NAME|GITHUB_OWNER|MODULE_PATH|APP_DESCRIPTION|YEAR' .; then
             echo "init.sh left placeholders"
             exit 1
           fi
+
+      - name: Check init.sh keeps repo-settings.sh when it cannot change the repo
+        working-directory: ${{ runner.temp }}/demoapp
+        run: |
+          grep -q './repo-settings.sh --apply someowner/demoapp' "$RUNNER_TEMP/init.log"
+          test -x repo-settings.sh
